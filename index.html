@@ -653,7 +653,35 @@ body {
   .event-info { grid-template-columns: 1fr; gap: 2px 0; }
   .event-info dd.event-value { margin-bottom: 4px; }
 }
-  </style>
+  .section-tile .city-zh { display: block; }
+.section-tile .city-en { display: block; margin-top: 0.15rem; font-size: 0.72em; font-weight: 650; letter-spacing: 0.01em; }
+
+.section-tile.city-tile {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.9rem 0.7rem;
+}
+.section-tile.city-tile .city-zh {
+  display: block;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.section-tile.city-tile .city-en {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.62em;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.section-tile.city-tile .count {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.55em;
+  font-weight: 650;
+}
+</style>
 </head>
 <body>
   <a class="skip" href="#main">跳到內容</a>
@@ -722,34 +750,40 @@ const SECTION_KEYS = new Set(SECTIONS.map((item) => item.key));
 const CITY_COUNTRIES = new Set(["uk", "portugal", "spain"]);
 const CITIES = {
   uk: [
-    { key: "london", name: "倫敦" },
-    { key: "windsor", name: "溫莎" },
-    { key: "oxford", name: "牛津" },
-    { key: "cambridge", name: "劍橋" },
-    { key: "bath", name: "巴斯及巨石陣" },
+    { key: "london", name: "倫敦", en: "London" },
+    { key: "windsor", name: "溫莎", en: "Windsor" },
+    { key: "oxford", name: "牛津", en: "Oxford" },
+    { key: "cambridge", name: "劍橋", en: "Cambridge" },
+    { key: "bath", name: "巴斯及巨石陣", en: "Bath & Stonehenge" },
   ],
   portugal: [
-    { key: "lisbon", name: "里斯本" },
-    { key: "sintra", name: "辛特拉" },
-    { key: "porto", name: "波多" },
-    { key: "matosinhos", name: "馬托西紐什" },
-    { key: "torresvedras", name: "托里什韋德拉什" },
-    { key: "ovar", name: "奧瓦爾" },
+    { key: "lisbon", name: "里斯本", en: "Lisbon" },
+    { key: "sintra", name: "辛特拉", en: "Sintra" },
+    { key: "porto", name: "波多", en: "Porto" },
+    { key: "matosinhos", name: "馬托西紐什", en: "Matosinhos" },
+    { key: "torresvedras", name: "托里什韋德拉什", en: "Torres Vedras" },
+    { key: "ovar", name: "奧瓦爾", en: "Ovar" },
   ],
   spain: [
-    { key: "barcelona", name: "巴塞隆拿" },
-    { key: "montserrat", name: "蒙特塞拉特" },
-    { key: "madrid", name: "馬德里" },
-    { key: "toledo", name: "托雷多" },
-    { key: "granada", name: "格拉納達" },
-    { key: "seville", name: "塞維亞" },
-    { key: "ronda", name: "龍達" },
-    { key: "elchorro", name: "埃爾喬羅（國王步道）" },
-    { key: "cadiz", name: "加的斯" },
-    { key: "valencia", name: "華倫西亞" },
-    { key: "tenerife", name: "特內里費" },
+    { key: "barcelona", name: "巴塞隆拿", en: "Barcelona" },
+    { key: "montserrat", name: "蒙特塞拉特", en: "Montserrat" },
+    { key: "madrid", name: "馬德里", en: "Madrid" },
+    { key: "toledo", name: "托雷多", en: "Toledo" },
+    { key: "granada", name: "格拉納達", en: "Granada" },
+    { key: "seville", name: "塞維亞", en: "Seville" },
+    { key: "ronda", name: "龍達", en: "Ronda" },
+    { key: "elchorro", name: "埃爾喬羅（國王步道）", en: "El Chorro" },
+    { key: "cadiz", name: "加的斯", en: "Cádiz" },
+    { key: "valencia", name: "華倫西亞", en: "Valencia" },
+    { key: "tenerife", name: "特內里費", en: "Tenerife" },
   ],
 };
+
+
+function placeLabel(place) {
+  if (!place) return "";
+  return place.en ? `${place.name} ${place.en}` : place.name;
+}
 
 function citiesFor(countryKey) {
   return CITIES[countryKey] || [];
@@ -995,10 +1029,10 @@ function currentPicks() {
 
 function documentTitle(route) {
   const base = "歐洲行程研究";
-  if (route.name === "country" || route.name === "country-sections") return `${route.country.name} · ${base}`;
-  if (route.name === "city") return `${route.country.name} · ${route.city.name} · ${base}`;
-  if (route.name === "section") return `${route.country.name} · ${route.section.name} · ${base}`;
-  if (route.name === "city-section") return `${route.country.name} · ${route.city.name} · ${route.section.name} · ${base}`;
+  if (route.name === "country" || route.name === "country-sections") return `${placeLabel(route.country)} · ${base}`;
+  if (route.name === "city") return `${placeLabel(route.country)} · ${placeLabel(route.city)} · ${base}`;
+  if (route.name === "section") return `${placeLabel(route.country)} · ${route.section.name} · ${base}`;
+  if (route.name === "city-section") return `${placeLabel(route.country)} · ${placeLabel(route.city)} · ${route.section.name} · ${base}`;
   return base;
 }
 
@@ -1062,7 +1096,7 @@ function renderCountryCities(country) {
   const cities = citiesFor(country.key);
   return h("div", {}, [
     h("a", { class: "back", href: "#/", text: "全部國家" }),
-    h("h1", { class: "page-title", text: country.name }),
+    h("h1", { class: "page-title", text: placeLabel(country) }),
     h("p", { class: "lede", text: "先選城市，再選分區。" }),
     h(
       "div",
@@ -1070,10 +1104,11 @@ function renderCountryCities(country) {
       cities.map((city) => {
         const count = items.filter((item) => item.country === country.key && itemCities(item).includes(city.key)).length;
         return h("a", {
-          class: "section-tile",
+          class: "section-tile city-tile",
           href: `#/${country.key}/c/${city.key}`,
         }, [
-          h("span", { text: city.name }),
+          h("span", { class: "city-zh", text: city.name }),
+          h("span", { class: "city-en", text: city.en }),
           h("span", { class: "count", text: `${count} 項` }),
         ]);
       }),
@@ -1087,8 +1122,8 @@ function renderCountryCities(country) {
 function renderCountrySections(country) {
   const prefix = CITY_COUNTRIES.has(country.key) ? `#/${country.key}/all` : `#/${country.key}`;
   return h("div", {}, [
-    h("a", { class: "back", href: CITY_COUNTRIES.has(country.key) ? `#/${country.key}` : "#/", text: CITY_COUNTRIES.has(country.key) ? `返回${country.name}城市` : "全部國家" }),
-    h("h1", { class: "page-title", text: country.name }),
+    h("a", { class: "back", href: CITY_COUNTRIES.has(country.key) ? `#/${country.key}` : "#/", text: CITY_COUNTRIES.has(country.key) ? `返回${placeLabel(country)}城市` : "全部國家" }),
+    h("h1", { class: "page-title", text: placeLabel(country) }),
     h("p", { class: "lede", text: "選擇分區。" }),
     h(
       "div",
@@ -1106,8 +1141,8 @@ function renderCountrySections(country) {
 
 function renderCity(country, city) {
   return h("div", {}, [
-    h("a", { class: "back", href: `#/${country.key}`, text: `返回${country.name}` }),
-    h("h1", { class: "page-title", text: `${country.name} · ${city.name}` }),
+    h("a", { class: "back", href: `#/${country.key}`, text: `返回${placeLabel(country)}` }),
+    h("h1", { class: "page-title", text: `${placeLabel(country)} · ${placeLabel(city)}` }),
     h("p", { class: "lede", text: "選擇分區。" }),
     h(
       "div",
@@ -1131,10 +1166,10 @@ function renderSection(country, section, picks, city) {
   const backHref = city
     ? `#/${country.key}/c/${city.key}`
     : (CITY_COUNTRIES.has(country.key) ? `#/${country.key}/all` : `#/${country.key}`);
-  const backText = city ? `返回${city.name}` : `返回${country.name}`;
+  const backText = city ? `返回${placeLabel(city)}` : `返回${placeLabel(country)}`;
   const title = city
-    ? `${country.name} · ${city.name} · ${section.name}`
-    : `${country.name} · ${section.name}`;
+    ? `${placeLabel(country)} · ${placeLabel(city)} · ${section.name}`
+    : `${placeLabel(country)} · ${section.name}`;
   const parts = [
     h("a", { class: "back", href: backHref, text: backText }),
     h("h1", { class: "page-title", text: title }),
