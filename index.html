@@ -685,6 +685,19 @@ body {
 .section-grid > .section-tile { min-width: 0; width: 100%; box-sizing: border-box; }
 .section-tile.city-tile .city-zh,
 .section-tile.city-tile .city-en { max-width: 100%; overflow-wrap: anywhere; }
+
+.section-tile.city-tile.city-confirmed,
+.section-tile.city-tile.city-confirmed:hover {
+  background: #0a3d78;
+  border-color: #08315f;
+  color: #fff;
+  box-shadow: 0 14px 32px rgba(4, 28, 64, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.section-tile.city-tile.city-confirmed .city-zh,
+.section-tile.city-tile.city-confirmed .city-en,
+.section-tile.city-tile.city-confirmed .count {
+  color: #fff;
+}
 </style>
 </head>
 <body>
@@ -754,24 +767,27 @@ const SECTION_KEYS = new Set(SECTIONS.map((item) => item.key));
 const CITY_COUNTRIES = new Set(["uk", "portugal", "spain"]);
 const CITIES = {
   uk: [
-    { key: "london", name: "倫敦", en: "London" },
+    { key: "london", name: "倫敦", en: "London", confirmed: true },
+    { key: "brighton", name: "布萊頓", en: "Brighton", confirmed: true },
+    { key: "nottingham", name: "諾丁漢", en: "Nottingham", confirmed: true },
+    { key: "birmingham", name: "伯明翰", en: "Birmingham", confirmed: true },
     { key: "windsor", name: "溫莎", en: "Windsor" },
     { key: "oxford", name: "牛津", en: "Oxford" },
     { key: "cambridge", name: "劍橋", en: "Cambridge" },
     { key: "bath", name: "巴斯及巨石陣", en: "Bath & Stonehenge" },
   ],
   portugal: [
-    { key: "lisbon", name: "里斯本", en: "Lisbon" },
+    { key: "lisbon", name: "里斯本", en: "Lisbon", confirmed: true },
     { key: "sintra", name: "辛特拉", en: "Sintra" },
-    { key: "porto", name: "波多", en: "Porto" },
+    { key: "porto", name: "波多", en: "Porto", confirmed: true },
     { key: "matosinhos", name: "馬托西紐什", en: "Matosinhos" },
     { key: "torresvedras", name: "托里什韋德拉什", en: "Torres Vedras" },
     { key: "ovar", name: "奧瓦爾", en: "Ovar" },
   ],
   spain: [
-    { key: "barcelona", name: "巴塞隆拿", en: "Barcelona" },
+    { key: "barcelona", name: "巴塞隆拿", en: "Barcelona", confirmed: true },
     { key: "montserrat", name: "蒙特塞拉特", en: "Montserrat" },
-    { key: "madrid", name: "馬德里", en: "Madrid" },
+    { key: "madrid", name: "馬德里", en: "Madrid", confirmed: true },
     { key: "toledo", name: "托雷多", en: "Toledo" },
     { key: "granada", name: "格拉納達", en: "Granada" },
     { key: "seville", name: "塞維亞", en: "Seville" },
@@ -1108,7 +1124,7 @@ function renderCountryCities(country) {
       cities.map((city) => {
         const count = items.filter((item) => item.country === country.key && itemCities(item).includes(city.key)).length;
         return h("a", {
-          class: "section-tile city-tile",
+          class: city.confirmed ? "section-tile city-tile city-confirmed" : "section-tile city-tile",
           href: `#/${country.key}/c/${city.key}`,
         }, [
           h("span", { class: "city-zh", text: city.name }),
